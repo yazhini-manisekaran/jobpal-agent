@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | JobPal</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { display: flex; flex-direction: column; background: var(--bg-color); margin: 0; min-height: 100vh; width: 100%; overflow-x: hidden; }
+    /* Hide specific sidebar styling inherited to just provide a clean article format */
+    .sidebar { display: none !important; }
+    .main-content { 
+      width: 100%; 
+      max-width: 800px !important; 
+      margin: 0 auto !important;
+      padding: 0 2rem;
+      flex: 1;
+    }
+    
+    .about-header {
+      padding: 4rem 0 2rem;
+      text-align: center;
+    }
+    .about-title {
+      font-size: 3rem;
+      font-weight: 800;
+      background: var(--gradient-accent);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .about-content {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 3rem;
+      margin-bottom: 4rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .about-content h2 { margin-top: 2rem; margin-bottom: 1rem; color: var(--text-primary); font-size: 1.5rem; }
+    .about-content h2:first-child { margin-top: 0; }
+    .about-content h3 { margin-top: 1.5rem; margin-bottom: 0.75rem; color: var(--text-primary); font-size: 1.25rem; }
+    .about-content p { color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.7; }
+    .about-content ul { padding-left: 1.5rem; margin-bottom: 1.5rem; list-style-type: disc; color: var(--text-secondary); }
+    .about-content li { margin-bottom: 0.5rem; }
+    .about-content hr { border: 0; border-top: 1px solid var(--border-color); margin: 2rem 0; }
+    
+    .landing-footer {
+      margin-top: auto;
+      padding: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      justify-content: center;
+      width: 100%;
+      border-top: 1px solid var(--border-color);
+    }
+    .landing-footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .landing-footer a:hover {
+      color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="main-content">
+    <div class="about-header">
+      <h1 class="about-title">About US</h1>
+    </div>
+
+    <div class="about-content">
+      <h2>Meet Your JobPal Agent</h2>
+      <p>Your smart job search companion that helps you find the right opportunities faster and easier.</p>
+
+      <hr>
+
+      <h2>What JobPal Does</h2>
+
+      <h3>🔍 Smart Job Search</h3>
+      <p>JobPal scans through available job listings and finds roles that match your skills, preferences, and career goals.</p>
+
+      <hr>
+
+      <h3>🎯 Personalized Recommendations</h3>
+      <p>Instead of overwhelming you with hundreds of options, JobPal selects the <strong>top 3 most relevant jobs</strong> tailored specifically for you.</p>
+
+      <hr>
+
+      <h3>🤝 Agent-Assisted Applications</h3>
+      <p>JobPal can apply on your behalf (simulated):</p>
+      <ul>
+        <li>Uses your saved details</li>
+        <li>Fills in required information</li>
+        <li>Marks applications as completed in your dashboard</li>
+      </ul>
+
+      <hr>
+
+      <h3>🧭 Manual Job Browsing</h3>
+      <p>Prefer control?<br>You can explore all available jobs using basic filters and apply directly through official company websites.</p>
+
+      <hr>
+
+      <h3>📊 Application Tracking</h3>
+      <p>Keep track of your job journey:</p>
+      <ul>
+        <li>View all applied jobs</li>
+        <li>Update application status</li>
+        <li>Monitor progress from application to offer</li>
+      </ul>
+
+      <hr>
+
+      <h3>📅 Interview Scheduling</h3>
+      <p>Stay organized with a built-in calendar:</p>
+      <ul>
+        <li>Add interview dates</li>
+        <li>View upcoming schedules</li>
+        <li>Never miss an important meeting</li>
+      </ul>
+
+      <hr>
+
+      <h2>Why Use JobPal?</h2>
+      <ul>
+        <li>Saves time by filtering the best opportunities</li>
+        <li>Reduces effort with assisted applications</li>
+        <li>Keeps everything organized in one place</li>
+        <li>Gives you control with both manual and smart modes</li>
+      </ul>
+
+      <hr>
+
+      <h2>Your Career, Simplified</h2>
+      <p>From discovering opportunities to tracking your progress, JobPal acts as your personal assistant throughout your job search journey.</p>
+    </div>
+  </div>
+
+  <footer class="landing-footer">
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT US</a>
+    <a href="help.html">HELP</a>
+    <a href="terms.html">TERMS</a>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help Center | JobPal</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { display: flex; flex-direction: column; background: var(--bg-color); margin: 0; min-height: 100vh; width: 100%; overflow-x: hidden; }
+    .sidebar { display: none !important; }
+    .main-content { width: 100%; max-width: 800px !important; margin: 0 auto !important; padding: 0 2rem; flex: 1; }
+    
+    .about-header { padding: 4rem 0 2rem; text-align: center; }
+    .about-title { font-size: 3rem; font-weight: 800; background: var(--gradient-accent); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+    .about-content { background: var(--card-bg); border-radius: 12px; padding: 3rem; margin-bottom: 4rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color); }
+    .about-content h2 { margin-top: 2rem; margin-bottom: 1rem; color: var(--text-primary); font-size: 1.5rem; }
+    .about-content h2:first-child { margin-top: 0; }
+    .about-content p { color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.7; }
+    
+    .landing-footer { margin-top: auto; padding: 2rem; display: flex; gap: 1.5rem; font-size: 0.85rem; color: var(--text-secondary); justify-content: center; width: 100%; border-top: 1px solid var(--border-color); }
+    .landing-footer a { color: var(--text-secondary); text-decoration: none; font-weight: 600; letter-spacing: 0.05em; }
+    .landing-footer a:hover { color: var(--accent-color); }
+  </style>
+</head>
+<body>
+  <div class="main-content">
+    <div class="about-header">
+      <h1 class="about-title">Help Center</h1>
+    </div>
+    <div class="about-content">
+      <h2>How do I set up my profile?</h2>
+      <p>Go to the <b>Profile</b> section. Enter your name, education, preferred role, and skills. Save your information to unlock the full potential of our Agentic search.</p>
+
+      <h2>What is Agentic Search?</h2>
+      <p>Agentic Search uses your saved profile data to filter out thousands of jobs, recommending only the top 3 best fits for you automatically.</p>
+
+      <h2>How do I schedule an interview?</h2>
+      <p>Navigate to the <b>Calendar</b> tab. Fill out the interviewer name or company, and set the time. It will appear on your Dashboard.</p>
+
+      <h2>Need further assistance?</h2>
+      <p>Reach out to <i>support@jobpal-agent.com</i> anytime.</p>
+    </div>
+  </div>
+
+  <footer class="landing-footer">
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT US</a>
+    <a href="help.html">HELP</a>
+    <a href="terms.html">TERMS</a>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

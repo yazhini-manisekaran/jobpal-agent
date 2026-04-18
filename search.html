@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Search | Agentic Job Search</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .tab-header {
+      display: flex;
+      gap: 1rem;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      padding: 0.75rem 1.5rem;
+      background: none;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      color: var(--accent-color);
+      border-bottom-color: var(--accent-color);
+    }
+    .agent-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      text-align: center;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--border-color);
+      border-top-color: var(--accent-color);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1rem;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span>JobPal</span>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="search.html" class="active">Job Search</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="profile.html">Profile</a>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="mb-3">
+      <h1 class="text-2xl">Find Your Next Role</h1>
+      <p class="text-muted">Choose your preferred way to search.</p>
+    </header>
+
+    <div class="tab-header">
+      <button class="tab-btn active" id="tabAgentic" onclick="switchTab('agentic')">🤖 Agentic Search (Smart Mode)</button>
+      <button class="tab-btn" id="tabManual" onclick="switchTab('manual')">🔍 Manual Search (Basic Mode)</button>
+    </div>
+
+    <!-- Agentic Search View -->
+    <div id="viewAgentic">
+      <div class="card mb-3 text-center">
+        <h2 class="text-xl mb-1">Let the Agent do the Work</h2>
+        <p class="text-muted mb-2">Our JobPal Agent finds the best jobs tailored to your profile by filtering the top matches for you.<br>Save your time and effort by letting it apply on your approval!</p>
+        <button class="btn btn-primary" onclick="runAgentSearch()">Run Smart Agent Scan</button>
+      </div>
+
+      <div id="agentResults" class="hidden">
+        <!-- Loader will go here temporarily -->
+      </div>
+    </div>
+
+    <!-- Manual Search View -->
+    <div id="viewManual" class="hidden">
+      <div class="flex gap-2 mb-3">
+        <input type="text" id="manualSearchInput" class="form-control" placeholder="Search by role or company..." oninput="renderManualJobs()">
+      </div>
+      <div class="grid grid-cols-2" id="manualJobsList">
+        <!-- Manual jobs placed here -->
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function switchTab(mode) {
+      document.getElementById('tabAgentic').classList.toggle('active', mode === 'agentic');
+      document.getElementById('tabManual').classList.toggle('active', mode === 'manual');
+      document.getElementById('viewAgentic').classList.toggle('hidden', mode !== 'agentic');
+      document.getElementById('viewManual').classList.toggle('hidden', mode !== 'manual');
+
+      if (mode === 'manual') renderManualJobs();
+    }
+
+    // ========== MANUAL SEARCH ==========
+    function renderManualJobs() {
+      const container = document.getElementById('manualJobsList');
+      const query = document.getElementById('manualSearchInput').value.toLowerCase();
+      const profile = Store.getProfile();
+      container.innerHTML = '';
+
+      let filteredJobs = window.MOCK_JOBS;
+
+      // Basic styling & filtering based on Profile constraints natively
+      if (profile) {
+        if (profile.preferredRole) {
+           const roleWords = profile.preferredRole.toLowerCase().split(' ').filter(w => w.length > 2);
+           if(roleWords.length > 0) {
+             filteredJobs = filteredJobs.filter(job => {
+               const title = job.title.toLowerCase();
+               return roleWords.some(w => title.includes(w));
+             });
+           }
+        }
+        if (profile.location) {
+           const locParts = profile.location.toLowerCase().split(',').map(s=>s.trim());
+           filteredJobs = filteredJobs.filter(job => {
+             const jl = job.location.toLowerCase();
+             if (jl.includes('remote')) return true; // Keep remote as a catch-all
+             return locParts.some(loc => jl.includes(loc));
+           });
+        }
+      }
+
+      let matchingJobs = filteredJobs.filter(job => 
+        job.title.toLowerCase().includes(query) || 
+        job.company.toLowerCase().includes(query)
+      );
+
+      if(matchingJobs.length === 0) {
+        container.innerHTML = `<p class="text-muted">No jobs found matching your profile and search.</p>`;
+        return;
+      }
+
+      matchingJobs.forEach(job => {
+        container.innerHTML += `
+          <div class="card hoverable flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg">${job.title}</h3>
+              <p class="text-muted text-sm mb-2">${job.company} • ${job.location}</p>
+              <div class="mb-2">
+                ${job.skills.slice(0,3).map(s => `<span class="badge badge-skill">${s}</span>`).join(' ')}
+              </div>
+            </div>
+            <a href="${job.apply_link}" target="_blank" class="btn btn-secondary mt-3" style="width:100%">Apply Now</a>
+          </div>
+        `;
+      });
+    }
+
+    // ========== AGENTIC SEARCH ==========
+    function runAgentSearch() {
+      const profile = Store.getProfile();
+      if(!profile) {
+        alert("Please complete your profile first.");
+        return;
+      }
+
+      const resultsDiv = document.getElementById('agentResults');
+      resultsDiv.classList.remove('hidden');
+      
+      // Show artificial delay loader
+      resultsDiv.innerHTML = `
+        <div class="card agent-loader">
+          <div class="spinner"></div>
+          <h3 class="text-lg">Agent is analyzing jobs...</h3>
+          <p class="text-muted">Matching your skills with ${window.MOCK_JOBS.length} positions.</p>
+        </div>
+      `;
+
+      setTimeout(() => {
+        // Step 1: Strictly filter by Location
+        let localJobs = window.MOCK_JOBS;
+        if (profile.location) {
+           const locParts = profile.location.toLowerCase().split(',').map(s=>s.trim());
+           localJobs = localJobs.filter(job => {
+             const jl = job.location.toLowerCase();
+             return jl.includes('remote') || locParts.some(loc => jl.includes(loc));
+           });
+        }
+
+        // Step 2: Sophisticated Agent Scoring (Normalizing to realistic 80-100% ranges)
+        let scoredJobs = localJobs.map(job => {
+          let score = 0;
+          
+          if (profile.preferredRole && job.title.toLowerCase() === profile.preferredRole.toLowerCase()) {
+            score += 80; // Massive base for identical role requirement
+          }
+
+          const jobText = (job.title + ' ' + (job.skills || []).join(' ')).toLowerCase();
+          const uSkills = (profile.skills || '').toLowerCase().split(/[, ]+/);
+          
+          let skillHits = 0;
+          uSkills.forEach(us => {
+            if(us && us.length > 2 && jobText.includes(us)) skillHits++;
+          });
+          
+          score += Math.min(20, skillHits * 5); // Add up to 20% for optimal skills
+
+          return { ...job, agentScore: score };
+        });
+
+        // Remove jobs that do not meet the strict 80% threshold requirement
+        scoredJobs = scoredJobs.filter(job => job.agentScore >= 80);
+
+        // Sort by score desc
+        scoredJobs.sort((a,b) => b.agentScore - a.agentScore);
+        
+        const top3 = scoredJobs.slice(0, 3);
+
+        if(top3.length === 0) {
+           resultsDiv.innerHTML = `<div class="card text-center"><h3 class="text-lg">No High-Match Jobs Found</h3><p class="text-muted">Agent evaluated the market in your location but could not find any matches breaching the 80% confidence threshold.</p></div>`;
+           return;
+        }
+
+        // Render Top 3
+        let html = `<h2 class="text-xl mb-2">👉 Top Matches for You</h2><div class="grid grid-cols-3">`;
+        top3.forEach(job => {
+          html += `
+            <div class="card hoverable">
+              <div class="mb-2 flex justify-between items-start">
+                <h3 class="text-lg" style="line-height:1.2">${job.title}</h3>
+                <span class="badge" style="background:#fce7f3; color:#9d174d">${job.agentScore}% Match</span>
+              </div>
+              <p class="text-muted text-sm mb-2">${job.company} • ${job.location}</p>
+              <div class="mb-3" style="height:40px; overflow:hidden;">
+                ${job.skills.slice(0,4).map(s => `<span class="badge badge-skill mb-1">${s}</span>`).join(' ')}
+              </div>
+              <div id="insights-${job.id}" class="hidden text-sm mb-3 p-3" style="background:var(--bg-color); border-radius:8px; border-left:3px solid var(--accent-light);"></div>
+              <button class="btn btn-secondary agent-apply-btn mb-2" onclick="toggleInsights('${job.id}', '${encodeURIComponent(job.company)}', '${encodeURIComponent(job.title)}')" style="width:100%; border-color:var(--accent-color); color:var(--accent-color); background:transparent;">
+                📖 About the Company
+              </button>
+              <button class="btn btn-primary agent-apply-btn" onclick="agentApply('${job.id}', '${job.company}', '${job.title}', this)" style="width:100%">
+                Agent Apply
+              </button>
+            </div>
+          `;
+        });
+        html += `</div>`;
+        resultsDiv.innerHTML = html;
+      }, 1500); // simulated wait
+    }
+
+    function toggleInsights(id, companyEnc, titleEnc) {
+      const div = document.getElementById('insights-' + id);
+      if(!div.classList.contains('hidden')) {
+        div.classList.add('hidden');
+        return;
+      }
+      
+      const company = decodeURIComponent(companyEnc);
+      const title = decodeURIComponent(titleEnc);
+      
+      const praises = ["excellent", "supportive", "fast-paced", "dynamic", "innovative", "inclusive", "global"];
+      const wlb = ["Flexible working hours and remote-friendly policies.", "Strong emphasis on work-life balance with dedicated mental health days.", "High performance culture with generous wellness benefits.", "Promotes a steady 9-to-5 culture respecting employee downtime.", "Hybrid environment ensuring you can manage personal commitments alongside career growth."];
+      const missions = ["empowering communities through impact", "disrupting global industries with scaling", "building a sustainable and equitable future", "delivering absolute premium experiences to clients", "fostering raw architectural and technological breakthroughs"];
+      
+      // Deterministic randomness so the same company yields the same payload
+      const praise = praises[company.length % praises.length];
+      const bal = wlb[(company.charCodeAt(0) + company.charCodeAt(company.length-1)) % wlb.length];
+      const mission = missions[(title.length * company.length) % missions.length];
+      
+      div.innerHTML = `<strong>Culture:</strong> ${company} is renowned for its ${praise} workspace dedicated to ${mission}.<br><br><strong>Work-Life Balance:</strong> ${bal}`;
+      div.classList.remove('hidden');
+    }
+
+    // Agent Auto-Apply simulation
+    window.agentApply = function(jobId, company, title, btnElem) {
+      btnElem.innerHTML = `<span style="font-size:12px">Agent is applying...</span>`;
+      btnElem.disabled = true;
+
+      setTimeout(() => {
+        const success = Store.saveApplication(jobId, company, title);
+        if(success) {
+          btnElem.innerHTML = "Applied ✓";
+          btnElem.classList.remove('btn-primary');
+          btnElem.classList.add('btn-secondary');
+        } else {
+          btnElem.innerHTML = "Already Applied";
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobPal | Jobs, but smarter.</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--card-bg);
+      text-align: center;
+      padding: 2rem;
+      margin: 0;
+    }
+    /* Override sidebar layout from global styles */
+    .sidebar { display: none !important; }
+    .main-content { margin-left: 0 !important; width: 100%; max-width: none !important; padding: 0 !important; display: flex; flex-direction: column; align-items: center; justify-content: center;}
+    
+    .landing-box {
+      max-width: 600px;
+    }
+    .landing-title {
+      font-size: 4.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      background: var(--gradient-accent);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.05em;
+    }
+    .landing-tagline {
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      margin-bottom: 3rem;
+      font-weight: 500;
+    }
+    .btn-large {
+      font-size: 1.25rem;
+      padding: 1rem 2.5rem;
+      border-radius: 9999px;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .landing-footer {
+      margin-top: auto;
+      padding: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      justify-content: center;
+      width: 100%;
+    }
+    .landing-footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .landing-footer a:hover {
+      color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+  <div style="flex:1"></div>
+  <div class="landing-box">
+    <h1 class="landing-title">JobPal</h1>
+    <p class="landing-tagline">Jobs, but smarter.</p>
+    <a href="profile.html" class="btn btn-primary btn-large">Get Started</a>
+  </div>
+  <div style="flex:1"></div>
+
+  <footer class="landing-footer">
+    <a href="index.html">HOME</a>
+    <a href="about.html">ABOUT US</a>
+    <a href="help.html">HELP</a>
+    <a href="terms.html">TERMS</a>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | Agentic Job Search</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span>JobPal</span>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="search.html">Job Search</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="profile.html" class="active">Profile</a>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="mb-3 flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl" id="profileHeading">Your Profile</h1>
+        <p class="text-muted">Agent uses these details for Smart Search applications.</p>
+      </div>
+      <div id="setupAlert" class="hidden badge badge-status-interview">Complete Profile to Search Jobs</div>
+    </header>
+
+    <div class="card">
+      <form id="profileForm">
+        <div class="grid grid-cols-2">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="fullName" class="form-control" required placeholder="John Doe">
+          </div>
+          <div class="form-group" style="grid-column: span 2;">
+            <label>Education / Degree</label>
+            <select id="education" class="form-control" required>
+              <option value="" disabled selected>Select Degree...</option>
+              <option value="B.E / B.Tech">B.E / B.Tech (Engineering)</option>
+              <option value="B.Sc">B.Sc (Science)</option>
+              <option value="BCA">BCA (Computer Applications)</option>
+              <option value="B.Com">B.Com (Commerce)</option>
+              <option value="BBA">BBA (Business Administration)</option>
+              <option value="Diploma">Diploma (Polytechnic)</option>
+              <option value="MBA">MBA (Postgraduate)</option>
+              <option value="ITI">ITI (Industrial Training)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Specialization / Major</label>
+            <select id="major" class="form-control" required disabled>
+              <option value="" disabled selected>Select Major...</option>
+              <!-- Populated via JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Preferred Job Role</label>
+            <select id="preferredRole" class="form-control" required disabled>
+              <option value="" disabled selected>Select Role...</option>
+              <!-- Populated via JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Skills (Comma separated keywords)</label>
+          <input type="text" id="skills" class="form-control" required placeholder="HTML, CSS, JavaScript, React">
+        </div>
+
+        <div class="grid grid-cols-2">
+          <div class="form-group" style="grid-row: span 2;">
+            <label>Expected Salary (LPA)</label>
+            <input type="number" step="0.1" id="salary" class="form-control mb-3" placeholder="12.5" required>
+
+            <label>Resume (Simulated upload)</label>
+            <input type="file" id="resume" class="form-control" accept=".pdf,.doc,.docx">
+            <p class="text-sm text-muted mt-1">This will be simulated visually.</p>
+          </div>
+          <div class="form-group">
+            <label>Preferred Country</label>
+            <input type="text" id="country" class="form-control" list="countryList" placeholder="Select Country..." autocomplete="off">
+            <datalist id="countryList">
+              <option value="India">
+              <option value="United States">
+              <option value="United Kingdom">
+              <option value="Canada">
+              <option value="Germany">
+              <option value="Australia">
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label>Preferred City</label>
+            <input type="text" id="location" class="form-control" list="cityList" placeholder="Select City..." autocomplete="off">
+            <datalist id="cityList">
+              <!-- Cities populated via JS -->
+            </datalist>
+          </div>
+        </div>
+
+        <div class="flex gap-4" style="width: 100%;">
+          <button type="submit" class="btn btn-primary" id="saveProfileBtn" style="flex: 1;">Save Profile Data</button>
+          <button type="button" class="btn btn-secondary hidden" id="logoutBtn" style="flex: 1; border-color: var(--danger); color: var(--danger);">Log Out</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById('profileForm');
+      
+      const cityMap = {
+        "India": ["Chennai", "Hyderabad", "Coimbatore", "Bangalore", "Kochi", "Delhi", "Pune", "Mumbai", "Noida"],
+        "United States": ["New York", "San Francisco", "Austin", "Seattle", "Chicago", "Remote"],
+        "United Kingdom": ["London", "Manchester", "Edinburgh"],
+        "Canada": ["Toronto", "Vancouver", "Montreal"],
+        "Germany": ["Berlin", "Munich", "Frankfurt"],
+        "Australia": ["Sydney", "Melbourne", "Brisbane"]
+      };
+
+      const countryInput = document.getElementById('country');
+      const cityList = document.getElementById('cityList');
+
+      countryInput.addEventListener('input', () => {
+        const country = countryInput.value;
+        cityList.innerHTML = '';
+        if(cityMap[country]) {
+          cityMap[country].forEach(city => {
+            cityList.innerHTML += `<option value="${city}">`;
+          });
+        }
+      });
+
+      // Education cascading maps
+      const eduMap = {
+        "B.E / B.Tech": {
+          majors: ["Computer Science / IT", "ECE", "EEE", "Mechanical", "Civil", "Fashion Tech", "Automobile", "Biotech"],
+          roles: ["Software Developer", "Web Developer", "Data Analyst", "AI/ML Engineer", "DevOps Engineer", "QA/Test Engineer"]
+        },
+        "B.Sc": {
+          majors: ["Computer Science", "IT", "Mathematics", "Physics", "Chemistry", "Biology"],
+          roles: ["Data Analyst", "Lab Technician", "Research Assistant", "Quality Analyst", "Teacher"]
+        },
+        "BCA": {
+          majors: ["General Computer Applications"],
+          roles: ["Software Developer", "Web Developer", "App Developer", "System Administrator"]
+        },
+        "B.Com": {
+          majors: ["Finance", "Accounting", "Corporate Secretaryship", "General"],
+          roles: ["Accountant", "Financial Analyst", "Banking Executive", "Auditor", "Tax Consultant"]
+        },
+        "BBA": {
+          majors: ["Marketing", "HR", "Finance", "International Business", "General"],
+          roles: ["HR Executive", "Marketing Executive", "Business Development Associate", "Sales Executive"]
+        },
+        "Diploma": {
+          majors: ["Mechanical", "Civil", "Electrical", "Computer Science"],
+          roles: ["Technician", "Junior Engineer", "Supervisor", "Maintenance Engineer"]
+        },
+        "MBA": {
+          majors: ["Marketing", "Finance", "HR", "Operations", "IT"],
+          roles: ["Manager", "Product Manager", "Marketing Manager", "HR Manager", "Business Analyst"]
+        },
+        "ITI": {
+          majors: ["Fitter", "Electrician", "Mechanic", "Turner", "Welder"],
+          roles: ["Electrician", "Mechanic", "Technician", "Operator"]
+        }
+      };
+
+      const eduSelect = document.getElementById('education');
+      const majorSelect = document.getElementById('major');
+      const roleSelect = document.getElementById('preferredRole');
+
+      const updateCascades = (selectedEdu) => {
+        majorSelect.innerHTML = '<option value="" disabled selected>Select Major...</option>';
+        roleSelect.innerHTML = '<option value="" disabled selected>Select Role...</option>';
+        if(selectedEdu && eduMap[selectedEdu]) {
+          majorSelect.disabled = false;
+          roleSelect.disabled = false;
+          
+          eduMap[selectedEdu].majors.forEach(m => {
+            majorSelect.innerHTML += `<option value="${m}">${m}</option>`;
+          });
+          eduMap[selectedEdu].roles.forEach(r => {
+            roleSelect.innerHTML += `<option value="${r}">${r}</option>`;
+          });
+        } else {
+          majorSelect.disabled = true;
+          roleSelect.disabled = true;
+        }
+      };
+
+      eduSelect.addEventListener('change', (e) => {
+        updateCascades(e.target.value);
+      });
+
+      // Load existing
+      const p = Store.getProfile();
+      const logoutBtn = document.getElementById('logoutBtn');
+      const headerObj = document.getElementById('profileHeading');
+      const saveBtn = document.getElementById('saveProfileBtn');
+
+      if(p) {
+        document.getElementById('fullName').value = p.fullName || '';
+        document.getElementById('skills').value = p.skills || '';
+        
+        if (p.education) {
+          eduSelect.value = p.education;
+          updateCascades(p.education);
+          
+          if(p.major) majorSelect.value = p.major;
+          if(p.preferredRole) roleSelect.value = p.preferredRole;
+        }
+        
+        // Handle split country vs city internally if stored as "City, Country"
+        // But for simplicity now we treat 'location' as City and new addition 'country'
+        let savedCountry = p.country || '';
+        let savedCity = p.location || '';
+        if(savedCity.includes(',')) {
+          // Attempt backward comp if old format
+          const parts = savedCity.split(',');
+          savedCity = parts[0].trim();
+          if(!savedCountry && parts.length > 1) savedCountry = parts[1].trim(); 
+        }
+
+        countryInput.value = savedCountry;
+        countryInput.dispatchEvent(new Event('input')); // fill cities
+        document.getElementById('location').value = savedCity;
+
+        // Parse salary to number if needed
+        let salStr = p.salary || '';
+        salStr = salStr.toString().replace(/[^0-9.]/g, ''); 
+        document.getElementById('salary').value = salStr;
+
+        document.getElementById('setupAlert').classList.add('hidden');
+        if(logoutBtn) logoutBtn.classList.remove('hidden');
+        headerObj.innerText = "Your Profile";
+        saveBtn.innerText = "Save Profile Data";
+
+      } else {
+        document.getElementById('setupAlert').classList.remove('hidden');
+        headerObj.innerText = "Log in / Sign up";
+        saveBtn.innerText = "Log in / Sign up";
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const data = {
+          fullName: document.getElementById('fullName').value,
+          education: document.getElementById('education').value,
+          major: document.getElementById('major').value,
+          skills: document.getElementById('skills').value,
+          preferredRole: document.getElementById('preferredRole').value,
+          country: countryInput.value,
+          location: document.getElementById('location').value,
+          salary: document.getElementById('salary').value + " LPA"
+        };
+
+        Store.saveProfile(data);
+        alert("Profile saved successfully!");
+        
+        // redirect to search if they were stuck here
+        window.location.href = 'search.html';
+      });
+
+      if(logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+          if(confirm("Are you sure you want to log out? This will clear your profile session.")) {
+            localStorage.removeItem('agentic_profile');
+            localStorage.removeItem('agentic_applications');
+            localStorage.removeItem('agentic_events');
+            localStorage.removeItem('agentic_notifs');
+            // If the user wants a full reset, they can be taken to index
+            window.location.href = 'index.html';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

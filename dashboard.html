@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Agentic Job Search</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span>JobPal</span>
+      </div>
+      <nav class="nav-links">
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="search.html">Job Search</a>
+        <a href="notifications.html">Notifications</a>
+        <a href="calendar.html">Calendar</a>
+        <a href="profile.html">Profile</a>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="mb-3">
+      <h1 class="text-2xl" id="greetingUser">Welcome back!</h1>
+      <p class="text-muted">Here is an overview of your job search progress.</p>
+    </header>
+
+    <div class="grid grid-cols-3 mb-3">
+      <div class="card hoverable">
+        <h3 class="text-muted text-sm mb-1">Total Applications</h3>
+        <p class="text-2xl font-bold" id="statTotal">0</p>
+      </div>
+      <div class="card hoverable">
+        <h3 class="text-muted text-sm mb-1">Active Status</h3>
+        <p class="text-2xl font-bold" id="statActive">0</p>
+      </div>
+      <div class="card hoverable">
+        <h3 class="text-muted text-sm mb-1">Upcoming Interviews</h3>
+        <p class="text-2xl font-bold" id="statInterviews">0</p>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="text-xl mb-2">Recent Applications</h2>
+      <div class="card">
+        <div id="applicationsList">
+          <p class="text-muted">You haven't applied to any jobs yet. Head over to <b>Job Search</b> to get started!</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Load greeting
+      const profile = Store.getProfile();
+      if(profile && profile.fullName) {
+        document.getElementById('greetingUser').innerText = `Welcome back, ${profile.fullName.split(' ')[0]}!`;
+      }
+
+      // Load stats
+      const apps = Store.getApplications();
+      document.getElementById('statTotal').innerText = apps.length;
+      document.getElementById('statActive').innerText = apps.filter(a => a.status === 'Applied' || a.status === 'Interview').length;
+      document.getElementById('statInterviews').innerText = Store.getEvents().length;
+
+      // Render applications
+      const appsContainer = document.getElementById('applicationsList');
+      if (apps.length > 0) {
+        appsContainer.innerHTML = '';
+        // sort by newest
+        const sorted = [...apps].reverse();
+        sorted.forEach(app => {
+          let badgeClass = 'badge-status-applied';
+          if(app.status === 'Interview') badgeClass = 'badge-status-interview';
+          if(app.status === 'Rejected') badgeClass = 'badge-status-rejected';
+          if(app.status === 'Accepted') badgeClass = 'badge-status-accepted';
+
+          const dateStr = new Date(app.dateApplied).toLocaleDateString();
+          appsContainer.innerHTML += `
+            <div class="flex justify-between items-center mb-2" style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+              <div>
+                <h4 class="font-bold">${app.title}</h4>
+                <p class="text-sm text-muted">${app.company} • Applied on ${dateStr}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="badge ${badgeClass}">${app.status}</span>
+                <select class="form-control text-sm" style="width: auto; padding: 0.25rem 0.5rem;" onchange="updateStatus('${app.id}', this.value)">
+                  <option value="Applied" ${app.status==='Applied'?'selected':''}>Applied</option>
+                  <option value="Interview" ${app.status==='Interview'?'selected':''}>Interview</option>
+                  <option value="Rejected" ${app.status==='Rejected'?'selected':''}>Rejected</option>
+                  <option value="Accepted" ${app.status==='Accepted'?'selected':''}>Accepted</option>
+                </select>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      window.updateStatus = (appId, status) => {
+        Store.updateApplicationStatus(appId, status);
+        location.reload(); // Simple refresh for state sync
+      }
+    });
+  </script>
+</body>
+</html>
